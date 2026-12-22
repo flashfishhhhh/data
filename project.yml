@@ -1,0 +1,35 @@
+name: DatamoshMobile
+options:
+  bundleIdPrefix: com.beerchatch
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "11"
+targets:
+  DatamoshMobile:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: DatamoshMobile
+        excludes:
+          - Info.plist
+    resources:
+      - path: DatamoshMobile/index.html
+    info:
+      path: DatamoshMobile/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.beerchatch.datamoshmobile
+        PRODUCT_NAME: DatamoshMobile
+        INFOPLIST_FILE: DatamoshMobile/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

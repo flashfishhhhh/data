@@ -1,0 +1,59 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project DatamoshMobile.xcodeproj \
+            -scheme DatamoshMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/Build/Products -name "DatamoshMobile.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "DatamoshMobile.app not found"
+            find build -maxdepth 6 -type d
+            exit 1
+          fi
+          echo "App: $APP_PATH"
+          rm -rf Payload DATAMOSH-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r DATAMOSH-unsigned.ipa Payload
+          ls -lh DATAMOSH-unsigned.ipa
+          unzip -l DATAMOSH-unsigned.ipa | head -n 30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DATAMOSH-unsigned-ipa
+          path: DATAMOSH-unsigned.ipa
+          if-no-files-found: error
